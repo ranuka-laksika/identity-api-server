@@ -26,7 +26,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>identity-api-server</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.190</version>
+    <version>1.0.190.1-SNAPSHOT</version>
     <name>WSO2 Identity Server - Server API Module</name>
     <description>
 
@@ -542,7 +542,7 @@
         <carbon.multitenancy.version>4.9.7</carbon.multitenancy.version>
         <org.wso2.carbon.identity.remotefetch.version>0.7.12</org.wso2.carbon.identity.remotefetch.version>
         <!--<maven.checkstyleplugin.excludes>**/gen/**/*</maven.checkstyleplugin.excludes>-->
-    </properties>
+    <project.scm.id>wso2-scm-server</project.scm.id></properties>
 
     <modules>
         <module>components/org.wso2.carbon.identity.api.server.common</module>
