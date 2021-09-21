@@ -20,12 +20,12 @@
     <parent>
         <artifactId>identity-api-server</artifactId>
         <groupId>org.wso2.carbon.identity.server.api</groupId>
-        <version>1.0.190.5</version>
+        <version>1.0.190.6-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
     <artifactId>org.wso2.carbon.identity.api.server.application.management</artifactId>
-    <version>1.0.190.5</version>
+    <version>1.0.190.6-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
