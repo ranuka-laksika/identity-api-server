@@ -48,8 +48,14 @@ public class ApiModelToServiceProvider implements Function<ApplicationModel, Ser
         addAuthenticationSequence(application, applicationModel.getAuthenticationSequence());
         addProvisioningConfiguration(application, applicationModel.getProvisioningConfigurations());
         addInboundAuthenticationProtocolsToApplication(application, applicationModel.getInboundProtocolConfiguration());
+        addLogoutReturnUrl(application, applicationModel.getLogoutReturnUrl());
 
         return application;
+    }
+
+    private void addLogoutReturnUrl(ServiceProvider serviceProvider, String logoutReturnUrl) {
+
+        new UpdateLogoutReturnUrl().apply(serviceProvider, logoutReturnUrl);
     }
 
     private void addInboundAuthenticationProtocolsToApplication(ServiceProvider application,
