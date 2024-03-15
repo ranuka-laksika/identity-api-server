@@ -18,6 +18,7 @@ package org.wso2.carbon.identity.api.server.application.management.v1.core.funct
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.wso2.carbon.identity.api.server.application.management.common.ApplicationManagementConstants;
 import org.wso2.carbon.identity.api.server.application.management.common.ApplicationManagementServiceHolder;
 import org.wso2.carbon.identity.api.server.application.management.v1.AdvancedApplicationConfiguration;
 import org.wso2.carbon.identity.api.server.application.management.v1.ApplicationResponseModel;
@@ -46,6 +47,7 @@ import org.wso2.carbon.identity.application.common.model.LocalAuthenticatorConfi
 import org.wso2.carbon.identity.application.common.model.RequestPathAuthenticatorConfig;
 import org.wso2.carbon.identity.application.common.model.RoleMapping;
 import org.wso2.carbon.identity.application.common.model.ServiceProvider;
+import org.wso2.carbon.identity.application.common.model.ServiceProviderProperty;
 import org.wso2.carbon.identity.application.common.util.IdentityApplicationConstants;
 import org.wso2.carbon.identity.application.mgt.ApplicationConstants;
 import org.wso2.carbon.identity.application.mgt.ApplicationMgtUtil;
@@ -89,6 +91,7 @@ public class ServiceProviderToApiModel implements Function<ServiceProvider, Appl
                     .description(application.getDescription())
                     .imageUrl(application.getImageUrl())
                     .accessUrl(application.getAccessUrl())
+                    .logoutReturnUrl(getLogoutReturnUrl(application))
                     .templateId(application.getTemplateId())
                     .claimConfiguration(buildClaimConfiguration(application))
                     .inboundProtocols(buildInboundProtocols(application))
@@ -97,6 +100,16 @@ public class ServiceProviderToApiModel implements Function<ServiceProvider, Appl
                     .authenticationSequence(buildAuthenticationSequence(application))
                     .access(getAccess(application.getApplicationName()));
         }
+    }
+
+    private String getLogoutReturnUrl(ServiceProvider application) {
+
+        for (ServiceProviderProperty property : application.getSpProperties()) {
+            if (ApplicationManagementConstants.PROP_LOGOUT_RETURN_URL.equals(property.getName())) {
+                return property.getValue();
+            }
+        }
+        return null;
     }
 
     private List<InboundProtocolListItem> buildInboundProtocols(ServiceProvider application) {

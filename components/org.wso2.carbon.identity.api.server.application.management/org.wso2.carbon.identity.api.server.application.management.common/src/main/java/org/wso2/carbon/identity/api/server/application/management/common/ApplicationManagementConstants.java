@@ -45,6 +45,9 @@ public class ApplicationManagementConstants {
     private static final Map<String, String> OAUTH_GRANT_TYPE_NAMES = new LinkedHashMap<>();
     public static final String DEFAULT_NAME_ID_FORMAT = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress";
     public static final String DEFAULT_CERTIFICATE_ALIAS = "wso2carbon";
+    public static final String PROP_LOGOUT_RETURN_URL = "logoutReturnUrl";
+    public static final String LOGOUT_RETURN_URL_DISPLAY_NAME = "Logout Return Url";
+    public static final String DEFAULT_LOGOUT_RETURN_URL_VALUE = ".*";
 
     /**
      * Enums for error messages.
