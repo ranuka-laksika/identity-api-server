@@ -965,25 +965,26 @@ public class ServerUserStoreService {
      */
     private void validateUserStoreProperty(UserStoreReq userStoreReq) {
 
+        if (userStoreReq == null) {
+            return;
+        }
         Pattern pattern = Pattern.compile(EXPRESSION_LANGUAGE_REGEX);
-        if (userStoreReq != null) {
-            if (StringUtils.isNotBlank(userStoreReq.getName())) {
-                if (pattern.matcher(userStoreReq.getName()).matches() || !isValidFileName(userStoreReq.getName())) {
-                    throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
-                            .ERROR_CODE_INVALID_INPUT);
-                }
-            }
-            if (StringUtils.isNotBlank(userStoreReq.getDescription()) &&
-                    pattern.matcher(userStoreReq.getDescription()).matches()) {
+        if (StringUtils.isNotBlank(userStoreReq.getName())) {
+            if (pattern.matcher(userStoreReq.getName()).matches() || !isValidFileName(userStoreReq.getName())) {
                 throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
                         .ERROR_CODE_INVALID_INPUT);
-            } else if (userStoreReq.getProperties() != null) {
-                for (org.wso2.carbon.identity.api.server.userstore.v1.model.Property property :
-                        userStoreReq.getProperties()) {
-                    if (!PASSWORD.equals(property.getName()) && pattern.matcher(property.getValue()).matches()) {
-                        throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
-                                .ERROR_CODE_INVALID_INPUT);
-                    }
+            }
+        }
+        if (StringUtils.isNotBlank(userStoreReq.getDescription()) &&
+                pattern.matcher(userStoreReq.getDescription()).matches()) {
+            throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
+                    .ERROR_CODE_INVALID_INPUT);
+        } else if (userStoreReq.getProperties() != null) {
+            for (org.wso2.carbon.identity.api.server.userstore.v1.model.Property property :
+                    userStoreReq.getProperties()) {
+                if (!PASSWORD.equals(property.getName()) && pattern.matcher(property.getValue()).matches()) {
+                    throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
+                            .ERROR_CODE_INVALID_INPUT);
                 }
             }
         }
