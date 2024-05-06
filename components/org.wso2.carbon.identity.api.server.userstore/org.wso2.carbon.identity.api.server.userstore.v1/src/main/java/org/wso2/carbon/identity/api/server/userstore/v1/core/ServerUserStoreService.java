@@ -979,7 +979,8 @@ public class ServerUserStoreService {
                 pattern.matcher(userStoreReq.getDescription()).matches()) {
             throw handleException(Response.Status.BAD_REQUEST, UserStoreConstants.ErrorMessage
                     .ERROR_CODE_INVALID_INPUT);
-        } else if (userStoreReq.getProperties() != null) {
+        }
+        if (userStoreReq.getProperties() != null) {
             for (org.wso2.carbon.identity.api.server.userstore.v1.model.Property property :
                     userStoreReq.getProperties()) {
                 if (!PASSWORD.equals(property.getName()) && pattern.matcher(property.getValue()).matches()) {
