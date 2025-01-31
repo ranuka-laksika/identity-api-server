@@ -86,9 +86,12 @@ public class PassiveStsConfiguration  {
     @JsonProperty("replyToLogout")
     @Valid
     public String getReplyToLogout() {
+
         return replyToLogout;
     }
+
     public void setReplyToLogout(String replyToLogout) {
+
         this.replyToLogout = replyToLogout;
     }
 
