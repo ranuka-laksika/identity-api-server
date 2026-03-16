@@ -2327,8 +2327,6 @@ public class ServerApplicationManagementService {
         }
     }
 
-
-
     private List<AuthorizationDetailsType> getAuthorizationDetailsTypes(AuthorizedAPICreationModel creationModel) {
 
         if (CollectionUtils.isEmpty(creationModel.getAuthorizationDetailsTypes())) {
