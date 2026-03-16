@@ -197,6 +197,9 @@ public class ApplicationManagementConstants {
         FORBIDDEN_OPERATION("60520",
                 "Forbidden",
                 "Operation is not permitted. You do not have permissions to make this request."),
+        BLOCK_AGENT_APPLICATION_DELETION("60521",
+                "Agent application deletion is not allowed via API",
+                "Agent applications can only be deleted by deleting the associated agent user."),
 
         // Server Errors.
         ERROR_RETRIEVING_SAML_METADATA("65001",

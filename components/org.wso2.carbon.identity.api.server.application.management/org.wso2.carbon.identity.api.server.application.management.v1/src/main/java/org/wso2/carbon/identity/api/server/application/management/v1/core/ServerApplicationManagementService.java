@@ -114,6 +114,7 @@ import org.wso2.carbon.identity.application.common.model.LocalAndOutboundAuthent
 import org.wso2.carbon.identity.application.common.model.LocalAuthenticatorConfig;
 import org.wso2.carbon.identity.application.common.model.Scope;
 import org.wso2.carbon.identity.application.common.model.ServiceProvider;
+import org.wso2.carbon.identity.application.common.model.ServiceProviderProperty;
 import org.wso2.carbon.identity.application.common.model.SpFileContent;
 import org.wso2.carbon.identity.application.common.model.User;
 import org.wso2.carbon.identity.application.common.model.script.AuthenticationScriptConfig;
@@ -1056,6 +1057,14 @@ public class ServerApplicationManagementService {
         String tenantDomain = ContextLoader.getTenantDomainFromContext();
         CORSManagementService corsManagementService = ApplicationManagementServiceHolder.getCorsManagementService();
         try {
+            // Check if the application is an agent application before deletion.
+            ServiceProvider application = applicationManagementService.getApplicationByResourceId(applicationId,
+                    tenantDomain);
+            if (application != null && isAgentApplication(application)) {
+                throw Utils.buildForbiddenError(ErrorMessage.BLOCK_AGENT_APPLICATION_DELETION.getCode(),
+                        ErrorMessage.BLOCK_AGENT_APPLICATION_DELETION.getMessage(),
+                        ErrorMessage.BLOCK_AGENT_APPLICATION_DELETION.getDescription());
+            }
             // Delete CORS origins for OIDC Apps.
             List<CORSOrigin> existingCORSOrigins =
                     corsManagementService.getApplicationCORSOrigins(applicationId, tenantDomain);
@@ -2286,6 +2295,19 @@ public class ServerApplicationManagementService {
         }
     }
 
+    private boolean isAgentApplication(ServiceProvider serviceProvider) {
+
+        if (serviceProvider.getSpProperties() != null) {
+            for (ServiceProviderProperty property : serviceProvider.getSpProperties()) {
+                if (ApplicationConstants.IS_AGENT_APP.equals(property.getName()) &&
+                        "true".equals(property.getValue())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void validateAPIResourceAuthorizationDetailsTypes(APIResource apiResource, List<String> requestedTypes) {
 
         if (apiResource == null || CollectionUtils.isEmpty(apiResource.getAuthorizationDetailsTypes())
@@ -2304,6 +2326,8 @@ public class ServerApplicationManagementService {
             }
         }
     }
+
+
 
     private List<AuthorizationDetailsType> getAuthorizationDetailsTypes(AuthorizedAPICreationModel creationModel) {
 
