@@ -27,12 +27,11 @@ import org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.model.Er
 import org.wso2.carbon.usage.data.exporter.ConsumptionDataExportService;
 import org.wso2.carbon.utils.multitenancy.MultitenantConstants;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.StreamingOutput;
 
 /**
  * Implementation of {@link ExportConsumptionApiService}.
@@ -78,7 +77,7 @@ public class ExportConsumptionApiServiceImpl implements ExportConsumptionApiServ
     @Override
     public Response exportConsumption(String fromDate, String toDate, MessageContext messageContext) {
 
-        // ── 1. Super-tenant check ──────────────────────────────────────────
+        // 1. Super-tenant check
         String tenantDomain = PrivilegedCarbonContext.getThreadLocalCarbonContext().getTenantDomain();
         if (!MultitenantConstants.SUPER_TENANT_DOMAIN_NAME.equals(tenantDomain)) {
             String description = "Tenant '" + tenantDomain + "' is not allowed to access " +
@@ -90,7 +89,7 @@ public class ExportConsumptionApiServiceImpl implements ExportConsumptionApiServ
                     "Access denied.", description);
         }
 
-        // ── 2. Date parameter validation ──────────────────────────────────
+        // 2. Date parameter validation
         if (fromDate == null || fromDate.trim().isEmpty()) {
             return buildErrorResponse(Response.Status.BAD_REQUEST, ERR_CODE_BAD_DATE,
                     "Missing parameter.", "Query parameter 'fromDate' is required.");
@@ -123,10 +122,7 @@ public class ExportConsumptionApiServiceImpl implements ExportConsumptionApiServ
                     "'fromDate' (" + fromDate + ") must not be after 'toDate' (" + toDate + ").");
         }
 
-        // ── 3. OSGi service lookup ─────────────────────────────────────────
-        // Fetched at request time so we never hold a stale reference and remain
-        // compatible with the optional dynamic availability of the service across
-        // all IS versions (5.11.0 – 7.2.0).
+        // 3. OSGi service lookup for ConsumptionDataExportService.
         ConsumptionDataExportService exportService = (ConsumptionDataExportService)
                 PrivilegedCarbonContext.getThreadLocalCarbonContext()
                         .getOSGiService(ConsumptionDataExportService.class, null);
@@ -139,29 +135,24 @@ public class ExportConsumptionApiServiceImpl implements ExportConsumptionApiServ
                     "Service unavailable.", description);
         }
 
-        // ── 4. Delegate to the export service and stream the ZIP ──────────
+        // 4. Delegate to the export service and stream the ZIP.
         String normalizedFrom = fromDate.trim();
         String normalizedTo   = toDate.trim();
         String zipFilename    = String.format(ZIP_FILENAME_TEMPLATE, normalizedFrom, normalizedTo);
         String jsonEntryName  = String.format(JSON_ENTRY_FILENAME_TEMPLATE, normalizedFrom, normalizedTo);
 
         try {
-            byte[] zipBytes = exportService.exportConsumptionDataAsZip(startDate, endDate, jsonEntryName);
 
-            // Write to a temp file so CXF/JAX-RS can stream it without keeping
-            // the entire payload in memory for large exports.
-            File tempFile = File.createTempFile("is-consumption-export-", ".zip");
-            tempFile.deleteOnExit();
-            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
-                fos.write(zipBytes);
-            }
+            byte[] zipBytes = exportService.exportConsumptionDataAsZip(startDate, endDate, jsonEntryName);
 
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Consumption export successful for range " + normalizedFrom + " to " + normalizedTo
                         + " (" + zipBytes.length + " bytes).");
             }
 
-            return Response.ok(tempFile)
+            StreamingOutput stream = output -> output.write(zipBytes);
+
+            return Response.ok(stream)
                     .type("application/zip")
                     .header("Content-Disposition", "attachment; filename=\"" + zipFilename + "\"")
                     .build();
@@ -179,10 +170,6 @@ public class ExportConsumptionApiServiceImpl implements ExportConsumptionApiServ
                     "Export failed.", msg);
         }
     }
-
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
 
     /**
      * Build a JSON error response using the {@link Error} model.

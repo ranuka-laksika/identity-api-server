@@ -47,7 +47,7 @@ import javax.ws.rs.core.Response;
  * <p>The endpoint is mounted under the base path configured in beans.xml /
  * web.xml:
  * <pre>
- *   GET /t/{tenant-domain}/api/server/v1/usage-tracking/export-consumption
+ *   GET /api/server/v1/export-consumption
  * </pre>
  */
 @Path("/export-consumption")
