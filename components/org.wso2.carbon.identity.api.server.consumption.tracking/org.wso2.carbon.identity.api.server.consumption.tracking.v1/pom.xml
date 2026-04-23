@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+  ~
+  ~ WSO2 LLC. licenses this file to you under the Apache License,
+  ~ Version 2.0 (the "License"); you may not use this file except
+  ~ in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing,
+  ~ software distributed under the License is distributed on an
+  ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~ KIND, either express or implied. See the License for the
+  ~ specific language governing permissions and limitations
+  ~ under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.wso2.carbon.identity.server.api</groupId>
+        <artifactId>org.wso2.carbon.identity.api.server.consumption.tracking</artifactId>
+        <version>1.0.190.18-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>org.wso2.carbon.identity.api.server.consumption.tracking.v1</artifactId>
+    <packaging>jar</packaging>
+    <name>WSO2 Identity Server - Consumption Tracking REST API v1</name>
+
+    <dependencies>
+
+        <!-- ── CXF JAX-RS runtime ─────────────────────────────────────────
+             Version managed in root dependencyManagement: ${cxf-bundle.version} = 3.5.9 -->
+        <dependency>
+            <groupId>org.apache.cxf</groupId>
+            <artifactId>cxf-rt-frontend-jaxrs</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── JAX-RS 2.1 API ─────────────────────────────────────────────
+             Version managed in root dependencyManagement: ${javax.ws.rs-api.version} = 2.1.1 -->
+        <dependency>
+            <groupId>javax.ws.rs</groupId>
+            <artifactId>javax.ws.rs-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── Swagger 1.x annotations ────────────────────────────────────
+             The project uses io.swagger:swagger-jaxrs (v1 line), not v3.
+             Version managed in root dependencyManagement: ${swagger-jaxrs.version} = 1.6.2
+             We only need the annotations jar, not the full swagger-jaxrs bundle. -->
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>1.6.14</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── Jackson JSON provider ──────────────────────────────────────
+             Version managed in root dependencyManagement:
+               jackson-jaxrs-json-provider.version = 2.16.1 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.jaxrs</groupId>
+            <artifactId>jackson-jaxrs-json-provider</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── Carbon Identity Framework ──────────────────────────────────
+             Provides PrivilegedCarbonContext and MultitenantConstants.
+             Version managed in root dependencyManagement:
+               ${carbon.identity.framework.version} = 7.10.68 -->
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.core</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.base</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── Carbon kernel utils ────────────────────────────────────────
+             Provides MultitenantConstants (org.wso2.carbon.utils.multitenancy).
+             Version managed in root dependencyManagement:
+               ${carbon.kernel.version} = 4.10.99 -->
+        <dependency>
+            <groupId>org.wso2.carbon</groupId>
+            <artifactId>org.wso2.carbon.utils</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ── Usage Data Exporter OSGi service ──────────────────────────
+             The one dependency NOT in the parent dependencyManagement.
+             Version is pinned explicitly here and also declared in the
+             root <dependencies> block (compile scope) to keep things
+             consistent with the rest of the reactor. -->
+        <dependency>
+            <groupId>org.wso2.carbon</groupId>
+            <artifactId>org.wso2.carbon.usage.data.exporter</artifactId>
+            <version>1.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.wso2.carbon.identity.server.api</groupId>
+            <artifactId>org.wso2.carbon.identity.api.server.common</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ── WAR packaging ──────────────────────────────────────────
+                 WAR name uses '#' as path separator so Carbon's Tomcat
+                 deployer maps it to:
+                   /t/{tenant}/api/server/v1/usage-tracking/...          -->
+<!--            <plugin>-->
+<!--                <groupId>org.apache.maven.plugins</groupId>-->
+<!--                <artifactId>maven-war-plugin</artifactId>-->
+<!--                <version>3.3.2</version>-->
+<!--                <configuration>-->
+<!--                    <warName>api#server#v1#usage-tracking</warName>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+
+            <!-- ── OpenAPI stub generator ─────────────────────────────────
+                 Commented out per identity-api-server convention.
+                 To regenerate stubs:
+                   1. Build the custom generator locally:
+                        git clone https://github.com/madurangasiriwardena/openapi-generator-cxf-wso2
+                        cd openapi-generator-cxf-wso2 && mvn clean install
+                   2. Uncomment the plugin block below.
+                   3. Run: mvn clean install  (from this module's directory)
+                   4. Comment it out again before committing.
+            -->
+            <!--
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>4.1.2</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/main/resources/usage-tracking.yaml</inputSpec>
+                            <generatorName>org.wso2.carbon.codegen.CxfWso2Generator</generatorName>
+                            <configOptions>
+                                <sourceFolder>src/gen/java</sourceFolder>
+                                <apiPackage>org.wso2.carbon.identity.rest.api.server.usage.tracking.v1</apiPackage>
+                                <modelPackage>org.wso2.carbon.identity.rest.api.server.usage.tracking.v1.model</modelPackage>
+                                <packageName>org.wso2.carbon.identity.rest.api.server.usage.tracking.v1</packageName>
+                                <dateLibrary>java8</dateLibrary>
+                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                            </configOptions>
+                            <o>.</o>
+                            <skipOverwrite>false</skipOverwrite>
+                        </configuration>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.openapitools</groupId>
+                        <artifactId>cxf-wso2-openapi-generator</artifactId>
+                        <version>1.0.0</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            -->
+
+<!--            &lt;!&ndash; ── Checkstyle — exclude generated sources ─────────────── &ndash;&gt;-->
+<!--            <plugin>-->
+<!--                <groupId>org.apache.maven.plugins</groupId>-->
+<!--                <artifactId>maven-checkstyle-plugin</artifactId>-->
+<!--                <configuration>-->
+<!--                    <excludes>**/gen/**/*</excludes>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>1.8</version>
+                <executions>
+                    <execution>
+                        <id>add-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>src/gen/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                </configuration>
+            </plugin>
+
+        </plugins>
+
+    </build>
+
+</project>

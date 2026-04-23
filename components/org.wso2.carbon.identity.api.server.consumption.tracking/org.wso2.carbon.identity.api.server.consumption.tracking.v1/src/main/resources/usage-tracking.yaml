@@ -1,0 +1,138 @@
+openapi: "3.0.0"
+info:
+  title: WSO2 Identity Server - Consumption Tracking API
+  description: |
+    This document specifies a **RESTful API** for WSO2 Identity Server Consumption Tracking.
+    The API allows super-tenant administrators to export API/application consumption data
+    for a given date range as a ZIP archive.
+  version: "v1"
+  contact:
+    name: WSO2
+    url: http://wso2.com/products/identity-server/
+    email: architecture@wso2.org
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://{server-url}/api/server/v1
+    variables:
+      server-url:
+        default: localhost:9443
+security:
+  - OAuth2: []
+  - BasicAuth: []
+
+paths:
+  /export-consumption:
+    get:
+      tags:
+        - Consumption Export
+      operationId: exportConsumption
+      summary: Export API Consumption Data
+      description: |
+        Export API consumption/usage data for a given date range as a ZIP file.
+        The ZIP archive contains a JSON/CSV report with per-API, per-application
+        request counts and last-accessed timestamps.
+
+        **Only super-tenant administrators** are permitted to call this endpoint.
+      parameters:
+        - name: fromDate
+          in: query
+          required: true
+          description: |
+            Start date of the export range (inclusive). Format: YYYY-MM-DD.
+          schema:
+            type: string
+            example: "2026-01-01"
+        - name: toDate
+          in: query
+          required: true
+          description: |
+            End date of the export range (inclusive). Format: YYYY-MM-DD.
+          schema:
+            type: string
+            example: "2026-03-31"
+      responses:
+        "200":
+          description: |
+            OK.
+            Usage data exported successfully as a ZIP archive.
+          headers:
+            Content-Disposition:
+              description: Indicates the filename for the download.
+              schema:
+                type: string
+                example: 'attachment; filename="consumption-report-2026-01-01-to-2026-03-31.zip"'
+            Content-Type:
+              description: The content type of the response body.
+              schema:
+                type: string
+                example: application/zip
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Bad Request. Missing or invalid fromDate/toDate parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "401":
+          description: Unauthorized. The user is not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "403":
+          description: Forbidden. Only super-tenant administrators can export consumption data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "503":
+          description: Service Unavailable. ConsumptionDataExportService OSGi service is not available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          description: Internal Server Error. Error occurred while exporting usage data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: "UTK-60001"
+        message:
+          type: string
+          example: "Some Error Message"
+        description:
+          type: string
+          example: "Some Error Description"
+        traceId:
+          type: string
+          example: "e0fbcfeb-3617-43c4-8dd0-7b7d38e13047"
+
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+    OAuth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://localhost:9443/oauth2/authorize
+          tokenUrl: https://localhost:9443/oauth2/token
+          scopes: {}
