@@ -16,7 +16,7 @@
  * under the License.
  */
 
-package org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.model;
+package org.wso2.carbon.identity.api.server.consumption.tracking.v1.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.annotations.ApiModel;

@@ -16,7 +16,7 @@
  * under the License.
  */
 
-package org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1;
+package org.wso2.carbon.identity.api.server.consumption.tracking.v1;
 
 import org.apache.cxf.jaxrs.ext.MessageContext;
 

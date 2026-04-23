@@ -16,14 +16,14 @@
  * under the License.
  */
 
-package org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.impl;
+package org.wso2.carbon.identity.api.server.consumption.tracking.v1.impl;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.cxf.jaxrs.ext.MessageContext;
 import org.wso2.carbon.context.PrivilegedCarbonContext;
-import org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.ExportConsumptionApiService;
-import org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.model.Error;
+import org.wso2.carbon.identity.api.server.consumption.tracking.v1.ExportConsumptionApiService;
+import org.wso2.carbon.identity.api.server.consumption.tracking.v1.model.Error;
 import org.wso2.carbon.usage.data.exporter.ConsumptionDataExportService;
 import org.wso2.carbon.utils.multitenancy.MultitenantConstants;
 

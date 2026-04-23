@@ -16,7 +16,7 @@
  * under the License.
  */
 
-package org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1;
+package org.wso2.carbon.identity.api.server.consumption.tracking.v1;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -25,8 +25,8 @@ import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import io.swagger.annotations.Authorization;
 import org.apache.cxf.jaxrs.ext.MessageContext;
-import org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.impl.ExportConsumptionApiServiceImpl;
-import org.wso2.carbon.identity.rest.api.server.consumption.tracking.v1.model.Error;
+import org.wso2.carbon.identity.api.server.consumption.tracking.v1.impl.ExportConsumptionApiServiceImpl;
+import org.wso2.carbon.identity.api.server.consumption.tracking.v1.model.Error;
 
 import java.io.File;
 import javax.validation.constraints.*;
