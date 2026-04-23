@@ -32,7 +32,7 @@
     <groupId>org.wso2.carbon.identity.server.api</groupId>
     <artifactId>org.wso2.carbon.identity.api.server.consumption.tracking</artifactId>
     <packaging>pom</packaging>
-    <name>WSO2 Identity Server - Usage Tracking API</name>
+    <name>WSO2 Identity Server - Consumption Tracking API</name>
 
     <modules>
         <module>org.wso2.carbon.identity.api.server.consumption.tracking.v1</module>
