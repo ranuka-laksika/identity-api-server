@@ -426,6 +426,7 @@ public class ServerIdpManagementService {
             identityProvider = getIDPFromFile(fileInputStream, fileDetail);
             String tenantDomain = ContextLoader.getTenantDomainFromContext();
             if (RESIDENT_IDP_RESERVED_NAME.equals(identityProviderId)) {
+                filterFederatedAuthenticatorsForResidentIDP(identityProvider);
                 IdentityProviderServiceHolder.getIdentityProviderManager().updateResidentIdP(identityProvider,
                         tenantDomain);
             } else {
@@ -435,6 +436,36 @@ public class ServerIdpManagementService {
         } catch (IdentityProviderManagementException e) {
             throw handleIdPException(e, Constants.ErrorMessage.ERROR_CODE_ERROR_UPDATING_IDP, null);
         }
+    }
+
+    /**
+     * Filter federated authenticators in the imported resident IDP to only include
+     * authenticators that have database entries (samlsso and passivests). Legacy authenticators
+     * such as oauth10a exist only in the in-memory registry and have no DB entry, causing a 500
+     * when the import tries to update them.
+     *
+     * @param identityProvider Resident IDP from the imported file.
+     */
+    private void filterFederatedAuthenticatorsForResidentIDP(IdentityProvider identityProvider) {
+
+        FederatedAuthenticatorConfig[] newConfigs = identityProvider.getFederatedAuthenticatorConfigs();
+        if (ArrayUtils.isEmpty(newConfigs)) {
+            return;
+        }
+        List<FederatedAuthenticatorConfig> filtered = new ArrayList<>();
+        for (FederatedAuthenticatorConfig config : newConfigs) {
+            String name = config.getName();
+            if ("samlsso".equals(name) || "passivests".equals(name)) {
+                filtered.add(config);
+            } else {
+                if (log.isDebugEnabled()) {
+                    log.debug("Skipping authenticator '" + name
+                            + "' for resident IDP update as it is not a supported authenticator.");
+                }
+            }
+        }
+        identityProvider.setFederatedAuthenticatorConfigs(
+                filtered.toArray(new FederatedAuthenticatorConfig[0]));
     }
 
     /**
