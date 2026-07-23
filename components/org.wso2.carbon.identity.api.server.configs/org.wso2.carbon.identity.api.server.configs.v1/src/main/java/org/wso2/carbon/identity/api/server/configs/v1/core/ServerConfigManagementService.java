@@ -183,6 +183,25 @@ public class ServerConfigManagementService {
     }
 
     /**
+     * Retrieve the home realm identifiers of the resident IdP. This is a lightweight, login-level
+     * view for clients (e.g. My Account) that only need the home realm identifiers, so the broad
+     * GET /configs can be permission-elevated without exposing the rest of the server configuration.
+     *
+     * @return List of home realm identifiers.
+     */
+    public List<String> getHomeRealmIdentifiers() {
+
+        IdentityProvider residentIdP = getResidentIdP();
+        String homeRealmIdStr = residentIdP.getHomeRealmId();
+        List<String> homeRealmIdentifiers = new ArrayList<>();
+        if (StringUtils.isNotBlank(homeRealmIdStr)) {
+            homeRealmIdentifiers =
+                    Arrays.stream(homeRealmIdStr.trim().split("\\s*,\\s*")).collect(Collectors.toList());
+        }
+        return homeRealmIdentifiers;
+    }
+
+    /**
      * Patch Server Configs. Patch 'REPLACE', 'ADD', 'REMOVE' operations have been supported for primary attributes in
      * ServerConfig model.
      *

@@ -41,6 +41,7 @@ public interface ConfigsApiService {
       public Response getCORSConfiguration();
 
       public Response getConfigs();
+      public Response getHomeRealmIdentifiers();
 
       public Response getInboundScimConfigs();
 
